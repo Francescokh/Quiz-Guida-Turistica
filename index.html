@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Guida Turistica</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .container { width: 100%; max-width: 680px; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .card { background: #fff; border: 1px solid #e0e0d8; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .section-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
+  .filter-btn { font-size: 12px; padding: 5px 14px; border-radius: 99px; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .filter-btn:hover:not(.active) { border-color: #999; }
+  .count-info { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+  .start-btn { background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.75rem 2rem; font-size: 15px; cursor: pointer; transition: background 0.15s; }
+  .start-btn:hover { background: #0F6E56; }
+  .progress-bg { background: #e8e8e0; border-radius: 99px; height: 6px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 6px; background: #1D9E75; border-radius: 99px; transition: width 0.4s; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .section-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 6px; background: #e6f1fb; color: #185FA5; }
+  .counter { font-size: 13px; color: #888; }
+  .question-text { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; line-height: 1.55; }
+  .option-btn { display: flex; align-items: center; width: 100%; text-align: left; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; cursor: pointer; font-size: 14px; color: #1a1a1a; transition: background 0.15s, border-color 0.15s; }
+  .option-btn:hover:not(:disabled) { background: #f5f5f0; border-color: #aaa; }
+  .option-btn:disabled { cursor: default; }
+  .option-btn .letter { font-weight: 600; margin-right: 10px; min-width: 20px; }
+  .option-btn .icon { margin-right: 8px; font-size: 16px; min-width: 18px; }
+  /* VERDE - risposta corretta */
+  .option-btn.correct { background: #C0DD97; border: 2px solid #3B6D11; color: #173404; font-weight: 500; }
+  /* ROSSO - risposta sbagliata scelta dall'utente */
+  .option-btn.wrong { background: #F09595; border: 2px solid #A32D2D; color: #501313; font-weight: 500; }
+  .explanation { background: #f5f5f0; border-left: 3px solid #1D9E75; border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; font-size: 13px; color: #555; margin-top: 1rem; line-height: 1.6; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .restart-link { font-size: 14px; color: #888; background: none; border: none; cursor: pointer; text-decoration: underline; }
+  .next-btn { background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1.5rem; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+  .next-btn:hover:not(:disabled) { background: #0F6E56; }
+  .next-btn:disabled { background: #ccc; cursor: default; }
+  /* Risultati */
+  .result-card { text-align: center; }
+  .score-pct { font-size: 52px; font-weight: 500; color: #1D9E75; }
+  .score-msg { font-size: 16px; font-weight: 500; margin: 0.25rem 0 0.5rem; }
+  .score-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; }
+  .stat-row { display: flex; justify-content: center; gap: 2.5rem; margin-bottom: 2rem; }
+  .stat-box { text-align: center; }
+  .stat-num { font-size: 30px; font-weight: 500; }
+  .stat-num.green { color: #1D9E75; }
+  .stat-num.red { color: #E24B4A; }
+  .stat-lbl { font-size: 12px; color: #888; }
+  .rifai-btn { background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.75rem 2rem; font-size: 15px; cursor: pointer; margin-bottom: 2rem; }
+  .rifai-btn:hover { background: #0F6E56; }
+  .review-title { font-size: 16px; font-weight: 500; text-align: left; margin-bottom: 1rem; }
+  .review-item { background: #fff; border: 1px solid #e0e0d8; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; text-align: left; border-left: 4px solid #A32D2D; }
+  .review-q { font-size: 14px; font-weight: 500; margin-bottom: 0.6rem; line-height: 1.4; }
+  .review-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; margin-bottom: 0.3rem; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+  .badge.ok { background: #C0DD97; color: #173404; }
+  .badge.ko { background: #F09595; color: #501313; }
+  .review-exp { font-size: 12px; color: #777; margin-top: 0.5rem; line-height: 1.55; border-top: 1px solid #eee; padding-top: 0.5rem; }
+  .no-errors { text-align: center; color: #3B6D11; font-size: 14px; padding: 1rem; background: #EAF3DE; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { section: "Sezione I", q: "In quale località abruzzese si trova la \"Costa dei Trabocchi\", inserita nella provincia di Chieti?", opts: ["Massa d'Albe","Ortona-Vasto","Sulmona","Pescasseroli"], ans: 1, exp: "La Costa dei Trabocchi si estende lungo il litorale adriatico della provincia di Chieti, con fulcro costiero tra Ortona e Vasto." },
+  { section: "Sezione I", q: "Quale provincia campana ospita il sito delle Grotte di Pertosa-Auletta?", opts: ["Napoli","Caserta","Salerno","Avellino"], ans: 2, exp: "Le grotte carsiche di Pertosa-Auletta si trovano nel massiccio dei Monti Alburni, nella provincia di Salerno." },
+  { section: "Sezione I", q: "Il Parco Archeologico di Sibari sorge in quale comune calabrese?", opts: ["Locri","Stilo","Cassano all'Ionio","Isola di Capo Rizzuto"], ans: 2, exp: "Il sito dell'antica Sybaris si trova nella frazione di Sibari, nel comune di Cassano all'Ionio (CS)." },
+  { section: "Sezione I", q: "Quale monumento di Parma NON fa parte della Sezione I del programma?", opts: ["Duomo di Parma","Battistero di Parma","Complesso della Pilotta","Abbazia di Valserena"], ans: 3, exp: "Il programma include Duomo, Battistero e Complesso della Pilotta, non l'Abbazia di Valserena." },
+  { section: "Sezione I", q: "In quale comune si trova il Sacrario Militare di Redipuglia?", opts: ["Cividale del Friuli","Aquileia","Fogliano Redipuglia","Trieste"], ans: 2, exp: "Il monumentale sacrario ai caduti della Grande Guerra sorge nel comune di Fogliano Redipuglia (GO)." },
+  { section: "Sezione I", q: "Le Necropoli etrusche di Tarquinia e Cerveteri appartengono rispettivamente a:", opts: ["Roma e Viterbo","Viterbo e Roma","Entrambe a Roma","Entrambe a Viterbo"], ans: 1, exp: "Tarquinia è in provincia di Viterbo; la necropoli della Banditaccia a Cerveteri è in provincia di Roma." },
+  { section: "Sezione I", q: "Piazza Vecchia e la Basilica di Santa Maria Maggiore sono inserite nel programma per quale città lombarda?", opts: ["Milano","Pavia","Brescia","Bergamo"], ans: 3, exp: "Piazza Vecchia è il cuore storico di Bergamo Alta, su cui si affaccia la Basilica di Santa Maria Maggiore." },
+  { section: "Sezione I", q: "Il Santuario della Santa Casa di Loreto si trova in quale provincia delle Marche?", opts: ["Ancona","Pesaro e Urbino","Macerata","Ascoli Piceno"], ans: 0, exp: "Il comune di Loreto appartiene alla provincia di Ancona." },
+  { section: "Sezione I", q: "Quale particolarità unisce i borghi sardi di Alghero, Villaperuccio e Goni?", opts: ["Templi a pozzo fenici","Domus de janas, necropoli e siti megalitici","Parchi minerari","Giganti di Monte Prama"], ans: 1, exp: "Il programma raggruppa questi tre siti sotto la voce Domus de janas e siti megalitici (Anghelu Ruju, Montessu, Pranu Muttedu)." },
+  { section: "Sezione I", q: "In quale provincia siciliana si trova la Villa Romana del Casale?", opts: ["Agrigento","Palermo","Trapani","Enna"], ans: 3, exp: "La Villa Romana del Casale si trova a Piazza Armerina, in provincia di Enna." },
+  { section: "Sezione I", q: "L'Area Archeologica di Cosa si trova in quale comune della Maremma toscana?", opts: ["San Gimignano","Orbetello","Chiusi","Siena"], ans: 1, exp: "L'antica Cosa sorge sul promontorio di Ansedonia, nel territorio comunale di Orbetello (GR)." },
+  { section: "Sezione I", q: "Il Lago di Braies è associato a quale gruppo montuoso nel programma?", opts: ["Alpi Apuane","Dolomiti","Monti Sibillini","Gran Paradiso"], ans: 1, exp: "Il lago di Braies è un bacino alpino situato in provincia di Bolzano, nel sito UNESCO delle Dolomiti." },
+  { section: "Sezione I", q: "Le Cascate delle Marmore si trovano nei pressi di quale città umbra?", opts: ["Assisi","Perugia","Terni","Orvieto"], ans: 2, exp: "La Cascata delle Marmore, formata dal fiume Velino, si trova nel territorio del comune di Terni." },
+  { section: "Sezione I", q: "Il Castello di Quart, in Valle d'Aosta, ricade sotto quale amministrazione?", opts: ["Aosta","Torino","Cuneo","Vercelli"], ans: 0, exp: "La Valle d'Aosta è una regione a statuto speciale priva di province classiche; l'amministrazione fa capo ad Aosta." },
+  { section: "Sezione I", q: "Il sistema di Piazza San Marco comprende specificamente quali due capolavori architettonici?", opts: ["Ponte di Rialto e Ca' d'Oro","Basilica di San Marco e Palazzo Ducale","Basilica della Salute e Canal Grande","Cappella degli Scrovegni e Prato della Valle"], ans: 1, exp: "Il programma identifica per Piazza San Marco la Basilica di San Marco e il Palazzo Ducale." },
+  { section: "Sezione II", q: "Come compaiono i Bronzi di Riace nel Museo Archeologico di Reggio Calabria?", opts: ["Sezione Preistorica","Sezione Protostorica","Come nucleo autonomo insieme alle sezioni Preistorica e Romana","Sezione Magna Grecia-Ellenistica"], ans: 2, exp: "I Bronzi di Riace compaiono come indicazione d'eccellenza sovraordinata rispetto alle sezioni interne del museo." },
+  { section: "Sezione II", q: "Quale collezione NON è abbinata esplicitamente al Museo Archeologico Nazionale di Napoli?", opts: ["Collezione Farnese","Sezione Egizia","Sezione Pompeiana","Collezione d'Arte Contemporanea"], ans: 3, exp: "La Collezione d'Arte Contemporanea è abbinata nel programma al Museo di Capodimonte, non al MANN." },
+  { section: "Sezione II", q: "Quali nuclei artistici deve approfondire il candidato per il Museo Nazionale di Ravenna?", opts: ["Dipinti di Tiziano e Raffaello","Mosaici, Oggetti Paleocristiani e Codici Miniati","Sculture del Bernini e del Canova","Le prigioni storiche e il Passetto di Borgo"], ans: 1, exp: "Il programma individua per Ravenna: mosaici, manufatti paleocristiani e codici miniati." },
+  { section: "Sezione II", q: "Quale museo ospita il Mausoleo di Adriano e il Passetto di Borgo?", opts: ["Musei Vaticani","Galleria Borghese","Castel Sant'Angelo","Galleria Nazionale d'Arte Moderna"], ans: 2, exp: "Castel Sant'Angelo nasce come Mausoleo di Adriano ed è collegato al Vaticano tramite il Passetto di Borgo." },
+  { section: "Sezione II", q: "Quali quattro sedi storiche del Museo Nazionale Romano prevede il programma?", opts: ["Musei Capitolini, Villa Giulia, Palazzo Barberini, Palazzo Corsini","Palazzo Massimo, Terme di Diocleziano, Crypta Balbi, Palazzo Altemps","Cappella Sistina, Stanze di Raffaello, Pio Clementino, Galleria delle Carte Geografiche","Galleria Borghese, Castel Sant'Angelo, Tabularium, Pinacoteca Capitolina"], ans: 1, exp: "Le quattro sedi del Museo Nazionale Romano sono: Palazzo Massimo, Terme di Diocleziano, Crypta Balbi, Palazzo Altemps." },
+  { section: "Sezione II", q: "La Pinacoteca Capitolina e il Tabularium appartengono a quale istituzione?", opts: ["Museo Nazionale Etrusco di Villa Giulia","Musei Capitolini","Gallerie Nazionali d'Arte Antica","Musei Vaticani"], ans: 1, exp: "I Musei Capitolini includono il Palazzo dei Conservatori, Palazzo Nuovo, la Pinacoteca Capitolina e il Tabularium." },
+  { section: "Sezione II", q: "Quali sono le due sedi delle Gallerie Nazionali d'Arte Antica a Roma?", opts: ["Palazzo Massimo e Palazzo Altemps","Palazzo Barberini e Palazzo Corsini","Palazzo dei Conservatori e Palazzo Nuovo","Galleria Borghese e Villa Giulia"], ans: 1, exp: "Le Gallerie Nazionali d'Arte Antica sono divise tra Palazzo Barberini e Palazzo Corsini." },
+  { section: "Sezione II", q: "Sala del Trono, Galleria degli Specchi e Sala delle Battaglie sono ambienti di quale museo ligure?", opts: ["Museo di Palazzo Reale a Genova","Galleria Nazionale della Liguria a Palazzo Spinola","Museo d'Arte Contemporanea di Villa Croce","Museo Archeologico Ligure"], ans: 0, exp: "Questi ambienti monumentali caratterizzano il Museo di Palazzo Reale di Genova." },
+  { section: "Sezione II", q: "Per la Pinacoteca di Brera, quali nuclei pittorici sono citati nel programma?", opts: ["Mosaici e pittura d'avanguardia del XX secolo","Pittura gotica/tardo gotica, veneta e lombarda del '400-'500, Piero della Francesca, Bramante, Raffaello","Opere esclusive di Leonardo da Vinci","Sculture greche e dipinti di Caravaggio"], ans: 1, exp: "Il programma dettaglia per Brera la pittura gotica, le scuole veneta e lombarda rinascimentali e i tre maestri Piero della Francesca, Bramante, Raffaello." },
+  { section: "Sezione II", q: "Al Museo Egizio di Torino, quali aree sono menzionate per la preparazione?", opts: ["Geroglifici tolemaici e mummie reali","Tomba di Kha e Merit, Tempio di Ellesija, Galleria dei Re, della Cultura Materiale e dei Sarcofagi","Appartamenti Reali e Collezione farnesiana","Cappella della Sacra Sindone e Galleria Sabauda"], ans: 1, exp: "Il programma evidenzia per l'Egizio di Torino la tomba di Kha, il tempio di Ellesija e le grandi gallerie tematiche." },
+  { section: "Sezione II", q: "Quale istituzione riunisce Palazzo Reale, Cappella della Sacra Sindone e Galleria Sabauda a Torino?", opts: ["Reggia di Venaria","Musei Reali di Torino","Castello di Racconigi","Palazzina di Caccia di Stupinigi"], ans: 1, exp: "I Musei Reali di Torino riuniscono Palazzo Reale, l'armeria, la Galleria Sabauda e la Cappella della Sindone." },
+  { section: "Sezione II", q: "Il Museo Nazionale Archeologico \"MArTA\" si trova in quale città pugliese?", opts: ["Bari","Lecce","Andria","Taranto"], ans: 3, exp: "MArTA identifica il Museo Archeologico Nazionale di Taranto, famoso per i suoi Ori." },
+  { section: "Sezione II", q: "Il Museo Archeologico Regionale \"Paolo Orsi\" ha sede a:", opts: ["Catania","Palermo","Siracusa","Agrigento"], ans: 2, exp: "Il Museo Paolo Orsi, uno dei più importanti d'Europa per preistoria e archeologia classica, ha sede a Siracusa." },
+  { section: "Sezione II", q: "Quali cinque sale d'eccellenza sono citate per la Galleria degli Uffizi?", opts: ["Sala del Colosseo, Galleria dei Prigioni, Tribuna di David","Sala di Botticelli, Sala di Leonardo, Sala di Michelangelo e dei Fiorentini, Sala di Raffaello e Andrea del Sarto, Sala di Caravaggio","Galleria Palatina e Appartamenti Reali medicei","Galleria degli Specchi e Sala del Trono granducale"], ans: 1, exp: "L'allegato elenca queste cinque sale pittoriche chiave per guidare lo studio degli Uffizi." },
+  { section: "Sezione II", q: "Le Gallerie dell'Accademia di Venezia focalizzano la preparazione su quali sezioni storiche?", opts: ["Pittura del Quattrocento e scultura tardo-gotica","Pittura del Cinquecento e pittura del Seicento e Settecento","Mosaici marciani e icone bizantine","Arte contemporanea della Biennale"], ans: 1, exp: "Per le Gallerie dell'Accademia il programma delimita lo studio alle stagioni pittoriche del '500, '600 e '700." },
+  { section: "Sezione III", q: "Il Parco Archeologico di Scolacium si trova in quale comune della provincia di Catanzaro?", opts: ["Borgia","Crotone","Gerace","Stilo"], ans: 0, exp: "Le rovine di Scolacium sorgono nel comune di Borgia, affacciate sul golfo di Squillace." },
+  { section: "Sezione III", q: "Quali due siti bolognesi figurano nella Sezione III del programma?", opts: ["Duomo di Modena e Palazzo Ducale","Area archeologica di Marzabotto e I Portici di Bologna","Torre degli Asinelli e Torre della Garisenda","Domus dei tappeti di pietra e Monumenti Paleocristiani"], ans: 1, exp: "La Sezione III presenta l'insediamento etrusco di Marzabotto e il sistema dei Portici di Bologna." },
+  { section: "Sezione III", q: "Quali due dimore storiche di Tivoli sono inserite nella Sezione III?", opts: ["Villa dei Quintili e Santa Maria Nova","Villa Adriana e Villa d'Este","Domus Aurea e Castel Sant'Angelo","Palazzo Barberini e Palazzo Corsini"], ans: 1, exp: "Tivoli è rappresentata dalle due residenze UNESCO: Villa Adriana e Villa d'Este." },
+  { section: "Sezione III", q: "L'Arte rupestre della Val Camonica e le Grotte di Catullo (Sirmione) si trovano in quale provincia lombarda?", opts: ["Bergamo","Pavia","Milano","Brescia"], ans: 3, exp: "Sia Capo di Ponte che Sirmione si trovano in provincia di Brescia." },
+  { section: "Sezione III", q: "In quale provincia delle Marche si trova il Parco Archeologico di Urbisaglia?", opts: ["Ancona","Pesaro e Urbino","Macerata","Ascoli Piceno"], ans: 2, exp: "L'antica Urbs Salvia ricade nel comune di Urbisaglia, in provincia di Macerata." },
+  { section: "Sezione III", q: "Il Castello di Racconigi si trova in quale provincia piemontese?", opts: ["Torino","Cuneo","Asti","Alessandria"], ans: 1, exp: "La residenza reale sabauda di Racconigi si trova nella pianura della provincia di Cuneo." },
+  { section: "Sezione III", q: "Il Museo della Statuaria Preistorica (Menhir) si trova in quale comune sardo?", opts: ["Barumini","Porto Torres","Laconi","Cabras"], ans: 2, exp: "Il Museo della Statuaria Preistorica, celebre per i menhir scolpiti, si trova a Laconi (OR)." },
+  { section: "Sezione III", q: "Quale struttura fiorentina è citata specificamente nella Sezione III?", opts: ["Palazzo Vecchio","Le Cappelle Medicee","Ponte Vecchio","Basilica di Santa Maria Novella"], ans: 2, exp: "La Sezione III estrae e isola specificamente il Ponte Vecchio per Firenze." },
+  { section: "Sezione III", q: "L'Area megalitica di Saint-Martin-de-Corléans ha sede a:", opts: ["Aosta","Quart","Susa","Entracque"], ans: 0, exp: "Il museo dell'area megalitica protostorica si trova all'interno del comune di Aosta." },
+  { section: "Sezione III", q: "Quali tre punti d'interesse compongono l'elenco veneto della Sezione III?", opts: ["Arena di Verona, Basilica di San Zeno, Arche Scaligere","Centro storico di Verona, Ponte di Rialto e Dolomiti (area dolomitica)","Basilica di Sant'Antonio, Prato della Valle, Cappella degli Scrovegni","Ville palladiane, Laguna di Venezia, Colline del Prosecco"], ans: 1, exp: "La Sezione III riduce la selezione veneta a: Centro storico di Verona, Ponte di Rialto e Dolomiti." },
+  { section: "Sezione IV", q: "Quale testo legislativo disciplina il Codice dei Beni Culturali e del Paesaggio?", opts: ["D.Lgs. 23 maggio 2011 n. 79","Legge 13 dicembre 2023 n. 190","D.Lgs. 22 gennaio 2004 n. 42","D.M. 26 giugno 2024 n. 88"], ans: 2, exp: "Il D.Lgs. 42/2004 (Codice Urbani) è il testo cardine nazionale per tutela e valorizzazione dei beni culturali." },
+  { section: "Sezione IV", q: "Agenzie di viaggio e contratti del turismo trovano riferimento normativo in quale decreto?", opts: ["D.Lgs. 23 maggio 2011 n. 79 (Codice del Turismo)","Legge 22 aprile 2021 n. 55","Articolo 117 della Costituzione","D.M. 26 giugno 2024 n. 88"], ans: 0, exp: "Il D.Lgs. 79/2011 contiene il Codice della normativa statale sul turismo, incluse agenzie e contratti." },
+  { section: "Sezione IV", q: "Quale legge quadro disciplina la professione di guida turistica a livello nazionale?", opts: ["Legge 22 aprile 2021 n. 55","Legge 13 dicembre 2023 n. 190","Legge 5 febbraio 1992 n. 104","D.Lgs. 15 marzo 2024 n. 29"], ans: 1, exp: "La Legge 190/2023 è la recente riforma organica che definisce requisiti, elenco nazionale ed esercizio della professione." },
+  { section: "Sezione IV", q: "Quale decreto ministeriale stabilisce le disposizioni applicative per la guida turistica?", opts: ["D.M. 26 giugno 2024 n. 88","DPCM 30 ottobre 2023 n. 177","ISO 21902","D.Lgs. 22 gennaio 2004 n. 42"], ans: 0, exp: "Il D.M. 88/2024 attua le modalità pratiche, i requisiti d'esame e i dettagli operativi della professione." },
+  { section: "Sezione IV", q: "Quali articoli della Costituzione sono richiamati dal programma per i principi del turismo?", opts: ["Artt. 1, 2, 3, 4, 5","Artt. 9, 16, 32, 36, 41, 117","Artt. 13, 21, 24, 102","Artt. 70, 71, 72, 138"], ans: 1, exp: "Il programma richiede la conoscenza degli artt. 9, 16, 32, 36, 41 e 117 della Costituzione." },
+  { section: "Sezione IV", q: "Quale normativa europea regolamenta i pacchetti turistici e i servizi turistici collegati?", opts: ["Direttiva 2015/2302/UE","Regolamento CE 261/2004","Direttiva 2011/83/UE","Regolamento UE 1169/2011"], ans: 0, exp: "La Direttiva 2015/2302/UE (recepita con il D.Lgs. 62/2018) regola pacchetti turistici e servizi collegati." },
+  { section: "Sezione IV", q: "La tutela del passeggero in caso di cancellazione di voli aerei è disciplinata da:", opts: ["Codice del Turismo D.Lgs. 79/2011","Regolamento CE 261/2004","Legge 190/2023","Codice del Consumo D.Lgs. 206/2005"], ans: 1, exp: "Il Regolamento CE 261/2004 stabilisce le regole di compensazione e assistenza in caso di cancellazione o ritardo." },
+  { section: "Sezione IV", q: "L'art. 9 della Costituzione italiana tutela principalmente:", opts: ["La libertà di iniziativa economica","Il paesaggio e il patrimonio storico e artistico della Nazione","La libertà di circolazione","Il diritto al lavoro e alle ferie"], ans: 1, exp: "L'art. 9 Cost. tutela il paesaggio e il patrimonio storico e artistico della Nazione, fondamento della tutela dei beni culturali." },
+  { section: "Sezione IV", q: "Il riparto di competenze tra Stato e Regioni in materia di turismo è disciplinato da:", opts: ["Art. 41 Cost. (libertà d'impresa)","Art. 117 Cost. (competenza legislativa concorrente)","Art. 16 Cost. (libertà di circolazione)","Art. 36 Cost. (diritto alle ferie)"], ans: 1, exp: "L'art. 117 Cost. assegna il turismo alla competenza legislativa concorrente tra Stato e Regioni." },
+  { section: "Sezione IV", q: "Quale standard ISO è menzionato nel programma in relazione al turismo accessibile?", opts: ["ISO 9001","ISO 14001","ISO 21902","ISO 45001"], ans: 2, exp: "ISO 21902 è lo standard internazionale sul turismo accessibile, rilevante per la preparazione della guida turistica." },
+  { section: "Sezione IV", q: "Il D.Lgs. 62/2018 attua in Italia quale atto normativo europeo?", opts: ["Regolamento CE 261/2004","Direttiva 2015/2302/UE sui pacchetti turistici","Direttiva 2006/123/CE (Bolkestein)","Regolamento UE 650/2012"], ans: 1, exp: "Il D.Lgs. 62/2018 recepisce la Direttiva 2015/2302/UE relativa ai pacchetti turistici e ai servizi turistici collegati." }
+];
+
+const SECTIONS = ["Tutte", "Sezione I", "Sezione II", "Sezione III", "Sezione IV"];
+
+let state = {
+  screen: 'start',
+  filter: 'Tutte',
+  questions: [],
+  current: 0,
+  selected: null,
+  answers: [],
+  score: 0
+};
+
+function getFiltered() {
+  return state.filter === 'Tutte' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.section === state.filter);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  state.questions = shuffle(getFiltered());
+  state.current = 0;
+  state.selected = null;
+  state.answers = [];
+  state.score = 0;
+  state.screen = 'quiz';
+  render();
+}
+
+function selectOption(idx) {
+  if (state.selected !== null) return;
+  state.selected = idx;
+  const q = state.questions[state.current];
+  if (idx === q.ans) state.score++;
+  state.answers.push({ qIdx: state.current, selected: idx, correct: idx === q.ans });
+  render();
+}
+
+function next() {
+  state.current++;
+  state.selected = null;
+  if (state.current >= state.questions.length) state.screen = 'result';
+  render();
+}
+
+function restart() {
+  state.screen = 'start';
+  state.selected = null;
+  render();
+}
+
+function setFilter(s) {
+  state.filter = s;
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+
+  if (state.screen === 'start') {
+    app.innerHTML = `
+      <h1>Quiz Guida Turistica</h1>
+      <p class="subtitle">50 domande ufficiali &middot; Scegli una sezione o fai tutto il quiz</p>
+      <div class="card">
+        <div class="section-filter">
+          ${SECTIONS.map(s => `<button class="filter-btn ${state.filter===s?'active':''}" onclick="setFilter('${s}')">${s}</button>`).join('')}
+        </div>
+        <p class="count-info">${getFiltered().length} domande selezionate</p>
+        <button class="start-btn" onclick="startQuiz()">Inizia il quiz</button>
+      </div>
+    `;
+
+  } else if (state.screen === 'quiz') {
+    const q = state.questions[state.current];
+    const total = state.questions.length;
+    const pct = Math.round((state.current / total) * 100);
+    const answered = state.selected !== null;
+
+    const optHtml = q.opts.map((o, i) => {
+      let cls = 'option-btn';
+      let icon = '';
+      if (answered) {
+        if (i === q.ans) { cls += ' correct'; icon = '<span class="icon">✓</span>'; }
+        else if (i === state.selected) { cls += ' wrong'; icon = '<span class="icon">✗</span>'; }
+      }
+      return `<button class="${cls}" onclick="selectOption(${i})" ${answered?'disabled':''}>${icon}<span class="letter">${String.fromCharCode(65+i)})</span>${o}</button>`;
+    }).join('');
+
+    app.innerHTML = `
+      <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="top-row">
+        <span class="section-badge">${q.section}</span>
+        <span class="counter">${state.current+1} / ${total}</span>
+      </div>
+      <div class="card">
+        <div class="question-text">${q.q}</div>
+        ${optHtml}
+        ${answered ? `<div class="explanation"><strong>Spiegazione:</strong> ${q.exp}</div>` : ''}
+        <div class="nav-row">
+          <button class="restart-link" onclick="restart()">Ricomincia</button>
+          <button class="next-btn" onclick="next()" ${!answered?'disabled':''}>${state.current+1>=total?'Vedi risultati':'Prossima &rarr;'}</button>
+        </div>
+      </div>
+    `;
+
+  } else {
+    const total = state.questions.length;
+    const pct = Math.round((state.score / total) * 100);
+    const msg = pct >= 80 ? 'Ottimo risultato!' : pct >= 60 ? 'Buona base, continua a studiare.' : 'Ripassa e riprova!';
+    const wrong = state.answers.filter(a => !a.correct);
+
+    const reviewHtml = wrong.length === 0
+      ? `<div class="no-errors">Perfetto! Nessun errore commesso.</div>`
+      : wrong.map(a => {
+          const q = state.questions[a.qIdx];
+          return `
+            <div class="review-item">
+              <div class="review-q">${q.q}</div>
+              <div class="review-row"><span class="badge ko">Tua risposta</span><span style="color:#501313">${q.opts[a.selected]}</span></div>
+              <div class="review-row"><span class="badge ok">Corretta</span><span style="color:#173404">${q.opts[q.ans]}</span></div>
+              <div class="review-exp">${q.exp}</div>
+            </div>`;
+        }).join('');
+
+    app.innerHTML = `
+      <div class="card result-card">
+        <div class="score-pct">${pct}%</div>
+        <div class="score-msg">${msg}</div>
+        <div class="score-sub">Quiz completato</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num green">${state.score}</div><div class="stat-lbl">Corrette</div></div>
+          <div class="stat-box"><div class="stat-num red">${total-state.score}</div><div class="stat-lbl">Sbagliate</div></div>
+          <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-lbl">Totale</div></div>
+        </div>
+        <button class="rifai-btn" onclick="restart()">Rifai il quiz</button>
+        ${wrong.length > 0 ? `<div class="review-title">Riepilogo errori (${wrong.length})</div>` : ''}
+        ${reviewHtml}
+      </div>
+    `;
+  }
+}
+
+render();
+</script>
+</body>
+</html>
